@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splunk Investigation Portfolio</title>
+<style>
+:root{--bg:#0f141b;--panel:#161d27;--panel2:#1c2532;--border:#2a3646;--text:#e6edf5;--muted:#93a4b8;--accent:#4db6ff;--accent2:#1d6fa5;--code:#0b1016}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:16px;font-weight:650;letter-spacing:.2px}
+.tabs{display:flex;gap:6px;margin-left:8px}
+.tab{padding:7px 14px;border:1px solid var(--border);border-radius:7px;background:var(--panel2);color:var(--muted);cursor:pointer;font:inherit;font-weight:550}
+.tab.active{background:var(--accent2);border-color:var(--accent);color:#fff}
+.quick{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;font-size:12px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+aside{position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto;padding:18px;border-right:1px solid var(--border);background:var(--panel)}
+aside h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+#toc{list-style:none;margin:0;padding:0}
+#toc li{margin:2px 0}
+#toc a{display:block;padding:4px 8px;border-radius:5px;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toc a:hover,#toc a.active{background:var(--panel2);color:var(--text);text-decoration:none}
+#toc .lvl-3{padding-left:20px;font-size:12px}
+#filter{width:100%;margin:0 0 14px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--code);color:var(--text);font:inherit;font-size:13px}
+main{min-width:0;padding:24px 32px 80px}
+#status{padding:12px 16px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--muted)}
+#content h2{margin-top:28px}
+#content h3{margin-top:26px}
+#content h2,h3,h4,h5,h6{scroll-margin-top:72px;line-height:1.35}
+#content h2{border-bottom:1px solid var(--border);padding-bottom:8px}
+#content h2,h3{color:var(--text)}
+#content p,#content li{color:#d5dfeb}
+#content pre{overflow:auto;padding:14px;background:var(--code);border:1px solid var(--border);border-radius:8px}
+#content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--panel2);padding:1px 4px;border-radius:4px}
+#content pre code{background:none;padding:0}
+#content table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px}
+#content th,#content td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+#content th{background:var(--panel2);color:var(--text)}
+#content img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:6px;background:var(--panel)}
+hr{border:0;border-top:1px solid var(--border);margin:28px 0}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{display:none}.quick{margin-left:0}main{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Splunk Investigation Portfolio</h1>
+  <nav class="tabs" aria-label="Tracks">
+    <button class="tab active" type="button" data-track="tutorial">Splunk Tutorial</button>
+    <button class="tab" type="button" data-track="botsv3">BOTSv3 CTF</button>
+  </nav>
+  <nav class="quick">
+    <a id="rawLink" href="splunktutorial/tutorial-write-up.md" target="_blank" rel="noopener">Raw Markdown</a>
+    <a id="folderLink" href="splunktutorial/assignments/" target="_blank" rel="noopener">Assignments</a>
+    <a href="splunktutorial/tutorialdata.zip">Tutorial dataset</a>
+    <a href="README.md" target="_blank" rel="noopener">README</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside>
+    <input id="filter" type="search" placeholder="Filter sections..." aria-label="Filter sections">
+    <h2>Contents</h2>
+    <ul id="toc"></ul>
+  </aside>
+  <main>
+    <div id="status">Loading write-up...</div>
+    <article id="content"></article>
+  </main>
+</div>
+<script>
+const tracks = {
+  tutorial: { file:'splunktutorial/tutorial-write-up.md', base:'splunktutorial', folder:'splunktutorial/assignments/', folderLabel:'Assignments' },
+  botsv3:   { file:'splunkbotsv3/botsv3-write-up.md',     base:'splunkbotsv3',   folder:'splunkbotsv3/ctf/',       folderLabel:'CTF evidence' }
+};
+let current = 'tutorial';
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function safeUrl(u){
+  const s = String(u || '').trim();
+  return /^(?:javascript|data|vbscript):/i.test(s) ? '#' : s;
+}
+function resolveLink(u, base){
+  const s = String(u || '').trim();
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(s)) return s;
+  return base + '/' + s.replace(/^\.\//,'');
+}
+function escInline(s, base){
+  return esc(s)
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g,'<em>$1</em>')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(_,alt,src)=>`<img src="${esc(resolveLink(safeUrl(src),base))}" alt="${esc(alt)}" loading="lazy">`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(_,text,href)=>`<a href="${esc(resolveLink(safeUrl(href),base))}" target="_blank" rel="noopener">${text}</a>`);
+}
+function md(src, base){
+  const lines = String(src || '').replace(/\r\n/g,'\n').split('\n');
+  let html = '', i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const fenceMatch = line.match(/^(`{3,})/);
+    if (fenceMatch) {
+      const fence = fenceMatch[1];
+      const closeRe = new RegExp('^`{' + fence.length + ',}\\s*$');
+      const code = [];
+      i++;
+      while (i < lines.length && !closeRe.test(lines[i])) { code.push(lines[i]); i++; }
+      if (i < lines.length) i++;
+      html += '<pre><code>' + esc(code.join('\n')) + '</code></pre>';
+      continue;
+    }
+    if (/^\|/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+      const body = rows.filter(r => !/^\|[\s\-:|]+\|?$/.test(r));
+      html += '<table>' + body.map((row, idx) => {
+        const cells = row.replace(/^\||\|\s*$/g,'').split('|').map(c => escInline(c.trim(), base));
+        const tag = idx === 0 ? 'th' : 'td';
+        return '<tr>' + cells.map(c => `<${tag}>${c}</${tag}>`).join('') + '</tr>';
+      }).join('') + '</table>';
+      continue;
+    }
+    const heading = line.match(/^(#{1,5})\s+(.*)/);
+    if (heading) {
+      const level = Math.min(6, heading[1].length + 1);
+      html += `<h${level}>${escInline(heading[2].trim(), base)}</h${level}>`;
+      i++; continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      const ordered = /^\s*\d+\.\s+/.test(line);
+      html += ordered ? '<ol>' : '<ul>';
+      while (i < lines.length && (ordered ? /^\s*\d+\.\s+/.test(lines[i]) : /^\s*[-*]\s+/.test(lines[i]))) {
+        html += '<li>' + escInline(lines[i].replace(/^\s*([-*]|\d+\.)\s+/,''), base) + '</li>';
+        i++;
+      }
+      html += ordered ? '</ol>' : '</ul>';
+      continue;
+    }
+    if (/^-{3,}$/.test(line.trim())) { html += '<hr>'; i++; continue; }
+    if (!line.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !lines[i].startsWith('```') && !/^\|/.test(lines[i]) && !/^(#{1,5})\s+/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i]) && !/^-{3,}$/.test(lines[i].trim())) {
+      para.push(lines[i].trim()); i++;
+    }
+    html += '<p>' + escInline(para.join(' '), base) + '</p>';
+  }
+  return html || '<p>Empty write-up.</p>';
+}
+function buildToc(){
+  const toc = document.getElementById('toc');
+  toc.innerHTML = '';
+  const headings = document.querySelectorAll('#content h2, #content h3');
+  headings.forEach((h, idx) => {
+    h.id = 'sec-' + idx;
+    const li = document.createElement('li');
+    li.className = 'lvl-' + h.tagName.slice(1);
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent;
+    a.onclick = () => { h.scrollIntoView({ behavior:'smooth', block:'start' }); };
+    li.appendChild(a);
+    toc.appendChild(li);
+  });
+  applyFilter();
+}
+function applyFilter(){
+  const q = document.getElementById('filter').value.trim().toLowerCase();
+  document.querySelectorAll('#toc li').forEach(li => {
+    li.style.display = !q || li.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+async function loadTrack(track){
+  current = track;
+  const cfg = tracks[track];
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.track === track));
+  document.getElementById('rawLink').href = cfg.file;
+  document.getElementById('folderLink').href = cfg.folder;
+  document.getElementById('folderLink').textContent = cfg.folderLabel;
+  document.getElementById('status').style.display = '';
+  document.getElementById('status').textContent = 'Loading ' + cfg.file + '...';
+  document.getElementById('content').innerHTML = '';
+  document.getElementById('toc').innerHTML = '';
+  try {
+    const res = await fetch(cfg.file);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    document.getElementById('content').innerHTML = md(await res.text(), cfg.base);
+    document.getElementById('status').style.display = 'none';
+    buildToc();
+  } catch (e) {
+    document.getElementById('status').textContent = 'Could not load ' + cfg.file + ' (' + e.message + '). If opened locally, serve this folder with "python3 -m http.server" or use the GitHub Pages site.';
+  }
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => loadTrack(b.dataset.track)));
+document.getElementById('filter').addEventListener('input', applyFilter);
+loadTrack(current);
+</script>
+</body>
+</html>
