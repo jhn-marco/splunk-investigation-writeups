@@ -84,7 +84,14 @@ function safeUrl(u){
 function resolveLink(u, base){
   const s = String(u || '').trim();
   if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(s)) return s;
-  return base + '/' + s.replace(/^\.\//,'');
+  const trailing = s.endsWith('/') ? '/' : '';
+  const parts = (base + '/' + s.replace(/^\.\//,'')).split('/');
+  const out = [];
+  for (const p of parts) {
+    if (p === '.' || p === '') continue;
+    if (p === '..') out.pop(); else out.push(p);
+  }
+  return out.join('/') + trailing;
 }
 function escInline(s, base){
   return esc(s)
