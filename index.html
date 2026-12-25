@@ -70,6 +70,7 @@ hr{border:0;border-top:1px solid var(--border);margin:28px 0}
   </main>
 </div>
 <script>
+const repoTree = 'https://github.com/jhn-marco/splunk-investigation-writeups/tree/main/';
 const tracks = {
   tutorial: { file:'splunktutorial/tutorial-write-up.md', base:'splunktutorial', folder:'splunktutorial/assignments/', folderLabel:'Assignments' },
   botsv3:   { file:'splunkbotsv3/botsv3-write-up.md',     base:'splunkbotsv3',   folder:'splunkbotsv3/ctf/',       folderLabel:'CTF evidence' }
@@ -182,7 +183,7 @@ async function loadTrack(track){
   const cfg = tracks[track];
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.track === track));
   document.getElementById('rawLink').href = cfg.file;
-  document.getElementById('folderLink').href = cfg.folder;
+  document.getElementById('folderLink').href = repoTree + cfg.folder;
   document.getElementById('folderLink').textContent = cfg.folderLabel;
   document.getElementById('status').style.display = '';
   document.getElementById('status').textContent = 'Loading ' + cfg.file + '...';
