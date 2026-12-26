@@ -17,8 +17,8 @@ The tutorial write-up is kept separately in [tutorial-write-up.md](../splunktuto
 
 | Metric | Value |
 | --- | --- |
-| Questions | 4 |
-| Max points | 420 |
+| Questions | 58 |
+| Max points | 23340 |
 | Solved | 0 |
 | Solved points | 0 |
 
@@ -37,11 +37,11 @@ No hints revealed yet.
 
 | Topic family | Questions |
 | --- | ---: |
-| AWS / CloudTrail / S3 / IAM | 0 |
-| Email / phishing | 0 |
-| Web / HTTP | 0 |
-| Windows / processes / registry | 0 |
-| DNS / network | 0 |
+| AWS / CloudTrail / S3 / IAM | 11 |
+| Email / phishing | 6 |
+| Web / HTTP | 9 |
+| Windows / processes / registry | 5 |
+| DNS / network | 2 |
 
 <!-- END AUTO-GENERATED CTF CONTENT -->
 
