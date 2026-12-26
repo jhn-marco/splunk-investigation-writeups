@@ -14,11 +14,10 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-14 of 15 assignments closed with a saved report and evidence.
+13 of 15 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
-| A01 | Build a Data Inventory of the Newly Onboarded Log Sources | 1 - SPL Fundamentals | closed | 2026-12-25 | [SPL](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/A01_explore_available_events.spl) | [Report](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/report.md) |
 | A02 | Find "Page Not Found" Errors on the Web Servers | 1 - SPL Fundamentals | closed | 2026-12-19 | [SPL](assignments/level-01/a02-find-page-not-found-errors-on-the-web-servers/A02_web_404_errors.spl) | [Report](assignments/level-01/a02-find-page-not-found-errors-on-the-web-servers/report.md) |
 | A03 | Limit the 404 Search to a Single Day | 1 - SPL Fundamentals | closed | 2026-12-20 | [SPL](assignments/level-01/a03-limit-the-404-search-to-a-single-day/A03_404_single_day.spl) | [Report](assignments/level-01/a03-limit-the-404-search-to-a-single-day/report.md) |
 | A04 | Find Server Errors on Two Web Servers, Excluding Search Engine Crawlers | 1 - SPL Fundamentals | closed | 2026-12-20 | [SPL](assignments/level-01/a04-find-server-errors-on-two-web-servers-excluding-search-engine-crawlers/A04_server_errors_www1_www2.spl) | [Report](assignments/level-01/a04-find-server-errors-on-two-web-servers-excluding-search-engine-crawlers/report.md) |
@@ -34,47 +33,6 @@ The sections below are generated from the investigation tickets.
 | A14 | Measure How Many Different Usernames Each Source IP Tried | 2 - Data Analysis | closed | 2026-12-26 | [SPL](assignments/level-02/a14-measure-how-many-different-usernames-each-source-ip-tried/A14_distinct_usernames_per_ip.spl) | [Report](assignments/level-02/a14-measure-how-many-different-usernames-each-source-ip-tried/report.md) |
 
 ## Investigation deep dives
-
-### A01 — Build a Data Inventory of the Newly Onboarded Log Sources
-
-**Status:** closed · submitted 2026-12-25 · [Report](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/report.md)
-
-Establishes a data inventory before any hunt: groups events by index, sourcetype, source, and host with counts and time coverage (`stats`, `convert ctime`).
-
-**SPL query**
-
-```spl
-index=tutorial earliest=0
-| stats count as event_count
-        min(_time) as earliest_event
-        max(_time) as latest_event
-        by index, sourcetype, source, host
-| convert ctime(earliest_event),
-          ctime(latest_event)
-| sort - event_count
-```
-
-**Query explanation**
-
-- index=tutorial earliest=0 searches the tutorial index over all time. No wildcards on sourcetype or source.
-- stats count, min(_time), max(_time) BY index, sourcetype, source, host makes one row per combination and gives its event count, first event and last event.
-- convert ctime(...) changes the epoch times into readable dates.
-- sort - "event count" puts the largest sources first.
-
-**Evidence (2 screenshots)**
-
-| Screenshot 1 | Screenshot 2 |
-| --- | --- |
-| ![A01 screenshot 01.png](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/screenshots/01.png) | ![A01 screenshot 02.png](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/screenshots/02.png) |
-
-**Findings**
-
-Fact: The data has 8 sources in 1 index (tutorial), 3 sourcetypes (vendor_sales, access_combined_wcookie, secure-2) and 5 hosts (vendor_sales, www1, www2, www3, mailsv)
-Conclusion: The data covers one week of web, authentication and sales logs and can support analysis of those. Field names still need to be verified.
-
-**Recommendations**
-
-The platform team should save this inventory as a data catalog
 
 ### A02 — Find "Page Not Found" Errors on the Web Servers
 
