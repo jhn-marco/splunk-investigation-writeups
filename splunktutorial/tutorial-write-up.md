@@ -14,11 +14,11 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-14 of 14 assignments closed with a saved report and evidence.
+14 of 15 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
-| A01 | Build a Data Inventory of the Newly Onboarded Log Sources | 1 - SPL Fundamentals | closed | 2026-12-19 | [SPL](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/A01_explore_available_events.spl) | [Report](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/report.md) |
+| A01 | Build a Data Inventory of the Newly Onboarded Log Sources | 1 - SPL Fundamentals | closed | 2026-12-25 | [SPL](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/A01_explore_available_events.spl) | [Report](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/report.md) |
 | A02 | Find "Page Not Found" Errors on the Web Servers | 1 - SPL Fundamentals | closed | 2026-12-19 | [SPL](assignments/level-01/a02-find-page-not-found-errors-on-the-web-servers/A02_web_404_errors.spl) | [Report](assignments/level-01/a02-find-page-not-found-errors-on-the-web-servers/report.md) |
 | A03 | Limit the 404 Search to a Single Day | 1 - SPL Fundamentals | closed | 2026-12-20 | [SPL](assignments/level-01/a03-limit-the-404-search-to-a-single-day/A03_404_single_day.spl) | [Report](assignments/level-01/a03-limit-the-404-search-to-a-single-day/report.md) |
 | A04 | Find Server Errors on Two Web Servers, Excluding Search Engine Crawlers | 1 - SPL Fundamentals | closed | 2026-12-20 | [SPL](assignments/level-01/a04-find-server-errors-on-two-web-servers-excluding-search-engine-crawlers/A04_server_errors_www1_www2.spl) | [Report](assignments/level-01/a04-find-server-errors-on-two-web-servers-excluding-search-engine-crawlers/report.md) |
@@ -37,7 +37,7 @@ The sections below are generated from the investigation tickets.
 
 ### A01 — Build a Data Inventory of the Newly Onboarded Log Sources
 
-**Status:** closed · submitted 2026-12-19 · [Report](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/report.md)
+**Status:** closed · submitted 2026-12-25 · [Report](assignments/level-01/a01-build-a-data-inventory-of-the-newly-onboarded-log-sources/report.md)
 
 Establishes a data inventory before any hunt: groups events by index, sourcetype, source, and host with counts and time coverage (`stats`, `convert ctime`).
 
