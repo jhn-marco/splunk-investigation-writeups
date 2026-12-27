@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-19 of 20 assignments closed with a saved report and evidence.
+20 of 20 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ The sections below are generated from the investigation tickets.
 | A17 | Enrich Web Events with a Status Code Lookup | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/A17_status_lookup_enrichment.spl) | [Report](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/report.md) |
 | A18 | Validate Lookup Coverage and Find Unmatched Records | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/A18_lookup_coverage_check.spl) | [Report](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/report.md) |
 | A19 | Combine Authentication and Web Error Activity into One Daily Table | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/A19_daily_activity_summary.spl) | [Report](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/report.md) |
+| A20 | Trace the Web Activity of the Top Failed-Login IPs | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/A20_web_activity_of_top_ips.spl) | [Report](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/report.md) |
 
 ## Investigation deep dives
 
@@ -869,6 +870,52 @@ each search counts events per day. append puts the web error rows below the SSH 
 **Recommendations**
 
 The operations manager should use this table as the morning view, because it replaces two screens.
+
+### A20 — Trace the Web Activity of the Top Failed-Login IPs
+
+**Status:** closed · submitted 2026-12-27 · [Report](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/report.md)
+
+Find the 5 source IPs with the most failed SSH logins on www1, www2 and www3 (index tutorial, All time). Then use that list automatically to summarize their web activity.
+
+**SPL query**
+
+```spl
+--- Query 1 ---
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| rex "(?i)failed password for (?:invalid user )?(?<ssh_user>\S+) from (?<clientip>\d{1,3}(?:\.\d{1,3}){3})"
+| stats count AS failed_attempts BY clientip
+| sort 5 - failed_attempts
+
+--- Query 2 ---
+index=tutorial sourcetype="access_combined_wcookie"
+    [ search index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+      | rex "(?i)failed password for (?:invalid user )?(?<ssh_user>\S+) from (?<clientip>\d{1,3}(?:\.\d{1,3}){3})"
+      | stats count AS failed_attempts BY clientip
+      | sort 5 - failed_attempts
+      | fields clientip ]
+| stats count AS web_requests, dc(uri_path) AS distinct_pages BY clientip
+| sort - web_requests
+```
+
+**Query explanation**
+
+**Query 1**
+
+pulls the source IP from the raw text and counts failed attempts per IP. It keeps the 5 with the most.
+
+**Query 2**
+
+runs the Part A search inside square brackets first. It keeps only the IP column, and the outer search then looks only at web events from those IPs. It counts requests and distinct pages per IP, largest first.
+
+**Evidence (2 screenshots)**
+
+| Screenshot 1 | Screenshot 2 |
+| --- | --- |
+| ![A20 screenshot 01.png](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/screenshots/01.png) | ![A20 screenshot 02.png](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/screenshots/02.png) |
+
+**Recommendations**
+
+The security lead should review the pages requested by these five IPs before drawing conclusions, because the counts do not show what they did.
 
 <!-- END AUTO-GENERATED CONTENT -->
 
