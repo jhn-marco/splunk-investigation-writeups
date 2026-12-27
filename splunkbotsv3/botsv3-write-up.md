@@ -19,12 +19,14 @@ The tutorial write-up is kept separately in [tutorial-write-up.md](../splunktuto
 | --- | --- |
 | Questions | 58 |
 | Max points | 23340 |
-| Solved | 0 |
-| Solved points | 0 |
+| Solved | 1 |
+| Solved points | 50 |
 
 ### Solved questions
 
-No flags submitted yet.
+| # | Question | Points | Bonus | Hints | Solved |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1 | This is a simple question to get you familiar with submitting answers. What is the name of the company that ma… | 50 | 0 | 0 | 2026-12-27 |
 
 ### Investigation notes
 
