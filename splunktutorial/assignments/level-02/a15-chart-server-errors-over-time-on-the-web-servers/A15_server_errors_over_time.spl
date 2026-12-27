@@ -1,0 +1,7 @@
+--- Query 1 ---
+index="tutorial" sourcetype="access_combined_wcookie" status=5* 
+| timechart span=1d count by host
+
+--- Query 2 ---
+index=tutorial sourcetype="access_combined_wcookie" status=5* earliest="11/28/2026:00:00:00" latest="11/29/2026:00:00:00"
+| timechart span=1h count
