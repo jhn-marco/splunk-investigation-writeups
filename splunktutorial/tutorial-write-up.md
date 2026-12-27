@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-17 of 20 assignments closed with a saved report and evidence.
+18 of 20 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ The sections below are generated from the investigation tickets.
 | A15 | Chart Server Errors Over Time on the Web Servers | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a15-chart-server-errors-over-time-on-the-web-servers/A15_server_errors_over_time.spl) | [Report](assignments/level-02/a15-chart-server-errors-over-time-on-the-web-servers/report.md) |
 | A16 | Weekly Analytical Report on Failed SSH Logins | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/A16_failed_ssh_weekly_report.spl) | [Report](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/report.md) |
 | A17 | Enrich Web Events with a Status Code Lookup | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/A17_status_lookup_enrichment.spl) | [Report](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/report.md) |
+| A18 | Validate Lookup Coverage and Find Unmatched Records | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/A18_lookup_coverage_check.spl) | [Report](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/report.md) |
 
 ## Investigation deep dives
 
@@ -775,6 +776,65 @@ adds the same two fields to every event, counts events per class and name, and l
 **Recommendations**
 
 The operations manager should use status_class in weekly reports, because it replaces codes she/he has to look up
+
+### A18 — Validate Lookup Coverage and Find Unmatched Records
+
+**Status:** closed · submitted 2026-12-27 · [Report](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/report.md)
+
+Check whether the lookup http_status_codes_v1 covers every status code in the web access logs. Part A counts matched and unmatched events. Part B lists the missing codes. Part C repeats Part A after the lookup is fixed
+
+**SPL query**
+
+```spl
+--- Query 1 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes_v1 status OUTPUT status_name
+| eval lookup_result=if(isnotnull(status_name), "Matched", "Not Matched")
+| stats
+    count AS total_events
+    count(eval(lookup_result="Matched")) AS matched
+    count(eval(lookup_result="Not Matched")) AS unmatched
+
+--- Query 2 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes_v1 status OUTPUT status_name, status_class
+| where isnull(status_name)
+| stats count BY status
+| sort - count
+
+--- Query 3 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes status OUTPUT status_name
+| eval lookup_result=if(isnotnull(status_name), "Matched", "Not Matched")
+| stats
+    count AS total_events
+    count(eval(lookup_result="Matched")) AS matched
+    count(eval(lookup_result="Not Matched")) AS unmatched
+```
+
+**Query explanation**
+
+**Query 1**
+
+passes every event through the lookup. An event counts as matched if the lookup filled in status_name, and as not matched if the field is empty. One row shows the total, matched and unmatched numbers.
+
+**Query 2**
+
+keeps only the events with no match and counts them by status code, largest first. This shows which codes are missing from the table.
+
+**Query 3**
+
+repeats Part A with the corrected lookup to confirm that no event is left unmatched
+
+**Evidence (3 screenshots)**
+
+| Screenshot 1 | Screenshot 2 | Screenshot 3 |
+| --- | --- | --- |
+| ![A18 screenshot 01.png](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/screenshots/01.png) | ![A18 screenshot 02.png](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/screenshots/02.png) | ![A18 screenshot 03.png](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/screenshots/03.png) |
+
+**Recommendations**
+
+The platform team should replace the colleague's file with the fixed one, because the original misses 406 and 505
 
 <!-- END AUTO-GENERATED CONTENT -->
 

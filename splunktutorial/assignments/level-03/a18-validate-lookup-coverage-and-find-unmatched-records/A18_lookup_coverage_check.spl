@@ -1,0 +1,24 @@
+--- Query 1 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes_v1 status OUTPUT status_name
+| eval lookup_result=if(isnotnull(status_name), "Matched", "Not Matched")
+| stats
+    count AS total_events
+    count(eval(lookup_result="Matched")) AS matched
+    count(eval(lookup_result="Not Matched")) AS unmatched
+
+--- Query 2 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes_v1 status OUTPUT status_name, status_class
+| where isnull(status_name)
+| stats count BY status
+| sort - count
+
+--- Query 3 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes status OUTPUT status_name
+| eval lookup_result=if(isnotnull(status_name), "Matched", "Not Matched")
+| stats
+    count AS total_events
+    count(eval(lookup_result="Matched")) AS matched
+    count(eval(lookup_result="Not Matched")) AS unmatched
