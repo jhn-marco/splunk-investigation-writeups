@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-15 of 16 assignments closed with a saved report and evidence.
+16 of 16 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ The sections below are generated from the investigation tickets.
 | A13 | Validate and Summarize the Vendor Sales Log Fields | 2 - Data Analysis | closed | 2026-12-24 | [SPL](assignments/level-02/a13-validate-and-summarize-the-vendor-sales-log-fields/A13_validate_vendor_sales.spl) | [Report](assignments/level-02/a13-validate-and-summarize-the-vendor-sales-log-fields/report.md) |
 | A14 | Measure How Many Different Usernames Each Source IP Tried | 2 - Data Analysis | closed | 2026-12-26 | [SPL](assignments/level-02/a14-measure-how-many-different-usernames-each-source-ip-tried/A14_distinct_usernames_per_ip.spl) | [Report](assignments/level-02/a14-measure-how-many-different-usernames-each-source-ip-tried/report.md) |
 | A15 | Chart Server Errors Over Time on the Web Servers | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a15-chart-server-errors-over-time-on-the-web-servers/A15_server_errors_over_time.spl) | [Report](assignments/level-02/a15-chart-server-errors-over-time-on-the-web-servers/report.md) |
+| A16 | Weekly Analytical Report on Failed SSH Logins | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/A16_failed_ssh_weekly_report.spl) | [Report](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/report.md) |
 
 ## Investigation deep dives
 
@@ -687,6 +688,50 @@ limits the search to 28 November (the time window is inside the search, the pick
 **Recommendations**
 
 The analyst should split the 5xx errors by status code before drawing conclusions, because the current tables group them together.
+
+### A16 — Weekly Analytical Report on Failed SSH Logins
+
+**Status:** closed · submitted 2026-12-27 · [Report](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/report.md)
+
+Report failed SSH logins on www1, www2 and www3 (index tutorial, All time). Part A splits the daily volume by account type. Part B ranks the top 5 source IPs and shows when each was active.
+
+**SPL query**
+
+```spl
+--- Query 1 ---
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| rex "(?i)failed password for (?<invalid_part>invalid user )?(?<ssh_user>\S+) from (?<ssh_src_ip>\d{1,3}(?:\.\d{1,3}){3})"
+| eval account_type=if(isnotnull(invalid_part), "nonexistent account", "existing account")
+| timechart span=1d count BY account_type
+
+--- Query 2 ---
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| rex "(?i)failed password for (?<invalid_part>invalid user )?(?<ssh_user>\S+) from (?<ssh_src_ip>\d{1,3}(?:\.\d{1,3}){3})"
+| stats count AS attempts, dc(ssh_user) AS usernames, min(_time) AS first_seen, max(_time) AS last_seen BY ssh_src_ip
+| sort 5 - attempts
+| eval first_seen=strftime(first_seen, "%Y-%m-%d %H:%M:%S"), last_seen=strftime(last_seen, "%Y-%m-%d %H:%M:%S")
+| table ssh_src_ip, attempts, usernames, first_seen, last_seen
+```
+
+**Query explanation**
+
+**Query 1**
+
+pulls the username and IP out of the raw text. It also captures the words "invalid user" when they are present. It labels an event "nonexistent account" if those words are there and "existing account" if not. It then counts events per day for each label.
+
+**Query 2**
+
+counts attempts and distinct usernames for each source IP and records the earliest and latest event time. It keeps the 5 IPs with the most attempts and converts the two times to readable text after the ranking.
+
+**Evidence (2 screenshots)**
+
+| Screenshot 1 | Screenshot 2 |
+| --- | --- |
+| ![A16 screenshot 01.png](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/screenshots/01.png) | ![A16 screenshot 02.png](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/screenshots/02.png) |
+
+**Recommendations**
+
+The security lead should review the activity of the top 5 IPs by server and username before acting, because the counts show volume, not intent.
 
 <!-- END AUTO-GENERATED CONTENT -->
 
