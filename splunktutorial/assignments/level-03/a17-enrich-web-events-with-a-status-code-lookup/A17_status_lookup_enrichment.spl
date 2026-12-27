@@ -1,0 +1,11 @@
+--- Query 1 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes status OUTPUT status_name, status_class
+| head 10
+| table _time, host, status, status_name, status_class
+
+--- Query 2 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes status OUTPUT status_name, status_class
+| stats count BY  status_class, status_name 
+| sort - count

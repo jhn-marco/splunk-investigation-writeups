@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-16 of 20 assignments closed with a saved report and evidence.
+17 of 20 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ The sections below are generated from the investigation tickets.
 | A14 | Measure How Many Different Usernames Each Source IP Tried | 2 - Data Analysis | closed | 2026-12-26 | [SPL](assignments/level-02/a14-measure-how-many-different-usernames-each-source-ip-tried/A14_distinct_usernames_per_ip.spl) | [Report](assignments/level-02/a14-measure-how-many-different-usernames-each-source-ip-tried/report.md) |
 | A15 | Chart Server Errors Over Time on the Web Servers | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a15-chart-server-errors-over-time-on-the-web-servers/A15_server_errors_over_time.spl) | [Report](assignments/level-02/a15-chart-server-errors-over-time-on-the-web-servers/report.md) |
 | A16 | Weekly Analytical Report on Failed SSH Logins | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/A16_failed_ssh_weekly_report.spl) | [Report](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/report.md) |
+| A17 | Enrich Web Events with a Status Code Lookup | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/A17_status_lookup_enrichment.spl) | [Report](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/report.md) |
 
 ## Investigation deep dives
 
@@ -732,6 +733,48 @@ counts attempts and distinct usernames for each source IP and records the earlie
 **Recommendations**
 
 The security lead should review the activity of the top 5 IPs by server and username before acting, because the counts show volume, not intent.
+
+### A17 — Enrich Web Events with a Status Code Lookup
+
+**Status:** closed · submitted 2026-12-27 · [Report](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/report.md)
+
+Enrich web access events (index tutorial, All time) with a readable status name and class from the lookup http_status_codes. Part A shows 10 enriched events. Part B counts all events by class and name.
+
+**SPL query**
+
+```spl
+--- Query 1 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes status OUTPUT status_name, status_class
+| head 10
+| table _time, host, status, status_name, status_class
+
+--- Query 2 ---
+index=tutorial sourcetype="access_combined_wcookie"
+| lookup http_status_codes status OUTPUT status_name, status_class
+| stats count BY  status_class, status_name
+| sort - count
+```
+
+**Query explanation**
+
+**Query 1**
+
+matches each event's status to the lookup and adds the name and class. It shows the 10 newest events.
+
+**Query 2**
+
+adds the same two fields to every event, counts events per class and name, and lists the largest group first.
+
+**Evidence (2 screenshots)**
+
+| Screenshot 1 | Screenshot 2 |
+| --- | --- |
+| ![A17 screenshot 01.png](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/screenshots/01.png) | ![A17 screenshot 02.png](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/screenshots/02.png) |
+
+**Recommendations**
+
+The operations manager should use status_class in weekly reports, because it replaces codes she/he has to look up
 
 <!-- END AUTO-GENERATED CONTENT -->
 
