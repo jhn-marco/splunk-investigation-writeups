@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-18 of 20 assignments closed with a saved report and evidence.
+19 of 20 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,7 @@ The sections below are generated from the investigation tickets.
 | A16 | Weekly Analytical Report on Failed SSH Logins | 2 - Data Analysis | closed | 2026-12-27 | [SPL](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/A16_failed_ssh_weekly_report.spl) | [Report](assignments/level-02/a16-weekly-analytical-report-on-failed-ssh-logins/report.md) |
 | A17 | Enrich Web Events with a Status Code Lookup | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/A17_status_lookup_enrichment.spl) | [Report](assignments/level-03/a17-enrich-web-events-with-a-status-code-lookup/report.md) |
 | A18 | Validate Lookup Coverage and Find Unmatched Records | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/A18_lookup_coverage_check.spl) | [Report](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/report.md) |
+| A19 | Combine Authentication and Web Error Activity into One Daily Table | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/A19_daily_activity_summary.spl) | [Report](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/report.md) |
 
 ## Investigation deep dives
 
@@ -835,6 +836,39 @@ repeats Part A with the corrected lookup to confirm that no event is left unmatc
 **Recommendations**
 
 The platform team should replace the colleague's file with the fixed one, because the original misses 406 and 505
+
+### A19 — Combine Authentication and Web Error Activity into One Daily Table
+
+**Status:** closed · submitted 2026-12-27 · [Report](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/report.md)
+
+Build one daily table with failed password events and 5xx web errors on www1, www2 and www3 side by side.
+
+**SPL query**
+
+```spl
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| timechart span=1d count AS failed_ssh
+| append [ search index=tutorial sourcetype="access_combined_wcookie" host IN (www1, www2, www3) status=5*| timechart span=1d count AS web_5xx ]
+| stats sum(failed_ssh) AS failed_ssh, sum(web_5xx) AS web_5xx BY _time
+| fillnull value=0 fail ed_ssh web_5xx
+| sort _time
+| eval Day=strftime(_time, "%Y-%m-%d")
+| table Day, failed_ssh, web_5xx
+```
+
+**Query explanation**
+
+each search counts events per day. append puts the web error rows below the SSH rows. The second stats groups by day and collapses them into one row per day. fillnull turns empty cells into 0, and the table is sorted oldest day first.
+
+**Evidence (1 screenshot)**
+
+| Screenshot 1 |
+| --- |
+| ![A19 screenshot 01.png](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/screenshots/01.png) |
+
+**Recommendations**
+
+The operations manager should use this table as the morning view, because it replaces two screens.
 
 <!-- END AUTO-GENERATED CONTENT -->
 

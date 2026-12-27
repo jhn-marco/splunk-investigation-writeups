@@ -1,0 +1,8 @@
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| timechart span=1d count AS failed_ssh
+| append [ search index=tutorial sourcetype="access_combined_wcookie" host IN (www1, www2, www3) status=5*| timechart span=1d count AS web_5xx ]
+| stats sum(failed_ssh) AS failed_ssh, sum(web_5xx) AS web_5xx BY _time
+| fillnull value=0 fail ed_ssh web_5xx
+| sort _time
+| eval Day=strftime(_time, "%Y-%m-%d")
+| table Day, failed_ssh, web_5xx
