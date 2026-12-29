@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-21 of 25 assignments closed with a saved report and evidence.
+22 of 25 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ The sections below are generated from the investigation tickets.
 | A19 | Combine Authentication and Web Error Activity into One Daily Table | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/A19_daily_activity_summary.spl) | [Report](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/report.md) |
 | A20 | Trace the Web Activity of the Top Failed-Login IPs | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/A20_web_activity_of_top_ips.spl) | [Report](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/report.md) |
 | A21 | Correlate Failed Logins with Web Activity per Source IP | 3 - Intermediate SPL | closed | 2026-12-29 | [SPL](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/A21_join_logins_web.spl) | [Report](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/report.md) |
+| A22 | Identify Failed-Login Outliers Against a Population Baseline | 3 - Intermediate SPL | closed | 2026-12-29 | [SPL](assignments/level-03/a22-identify-failed-login-outliers-against-a-population-baseline/A22_failed_login_outliers.spl) | [Report](assignments/level-03/a22-identify-failed-login-outliers-against-a-population-baseline/report.md) |
 
 ## Investigation deep dives
 
@@ -968,6 +969,39 @@ reads both logs in one search and labels each event as SSH or web. It then count
 **Recommendations**
 
 use the single-search version for the daily view, because it avoids subsearch limits.
+
+### A22 — Identify Failed-Login Outliers Against a Population Baseline
+
+**Status:** closed · submitted 2026-12-29 · [Report](assignments/level-03/a22-identify-failed-login-outliers-against-a-population-baseline/report.md)
+
+find which source IPs have far more failed SSH logins than the typical IP. The data is failed password events on www1, www2 and www3 in index tutorial, over All time. An IP is flagged if its count is more than 3 times the average across al…
+
+**SPL query**
+
+```spl
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| rex "(?i)failed password for (?:invalid user )?\S+ from (?<clientip>\d{1,3}(?:\.\d{1,3}){3})"
+| stats count AS failed_attempts BY clientip
+| eventstats avg(failed_attempts) as baseline_raw
+| where failed_attempts > 3 * baseline_raw
+| eval baseline = round(baseline_raw, 2), multiple = round(failed_attempts / baseline_raw, 2)
+| sort - failed_attempts
+| table clientip, failed_attempts, baseline, multiple
+```
+
+**Query explanation**
+
+count the failed logins for each IP first. Then eventstats works out the average of those counts and puts it on every row, so I can compare each IP to it without losing any rows. The where keeps only the IPs above 3 times the average. I round the numbers last, only so the table is easier to read.
+
+**Evidence (1 screenshot)**
+
+| Screenshot 1 |
+| --- |
+| ![A22 screenshot 01.png](assignments/level-03/a22-identify-failed-login-outliers-against-a-population-baseline/screenshots/01.png) |
+
+**Recommendations**
+
+team should look at these 3 IPs first, because they are well above the average
 
 <!-- END AUTO-GENERATED CONTENT -->
 
