@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-20 of 22 assignments closed with a saved report and evidence.
+20 of 23 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
