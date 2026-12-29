@@ -14,7 +14,7 @@ The sections below are generated from the investigation tickets.
 
 ## Assignment progress
 
-20 of 25 assignments closed with a saved report and evidence.
+21 of 25 assignments closed with a saved report and evidence.
 
 | ID | Assignment | Level | Status | Submitted | Query | Report |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ The sections below are generated from the investigation tickets.
 | A18 | Validate Lookup Coverage and Find Unmatched Records | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/A18_lookup_coverage_check.spl) | [Report](assignments/level-03/a18-validate-lookup-coverage-and-find-unmatched-records/report.md) |
 | A19 | Combine Authentication and Web Error Activity into One Daily Table | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/A19_daily_activity_summary.spl) | [Report](assignments/level-03/a19-combine-authentication-and-web-error-activity-into-one-daily-table/report.md) |
 | A20 | Trace the Web Activity of the Top Failed-Login IPs | 3 - Intermediate SPL | closed | 2026-12-27 | [SPL](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/A20_web_activity_of_top_ips.spl) | [Report](assignments/level-03/a20-trace-the-web-activity-of-the-top-failed-login-ips/report.md) |
+| A21 | Correlate Failed Logins with Web Activity per Source IP | 3 - Intermediate SPL | closed | 2026-12-29 | [SPL](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/A21_join_logins_web.spl) | [Report](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/report.md) |
 
 ## Investigation deep dives
 
@@ -916,6 +917,57 @@ runs the Part A search inside square brackets first. It keeps only the IP column
 **Recommendations**
 
 The security lead should review the pages requested by these five IPs before drawing conclusions, because the counts do not show what they did.
+
+### A21 — Correlate Failed Logins with Web Activity per Source IP
+
+**Status:** closed · submitted 2026-12-29 · [Report](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/report.md)
+
+Build a per-IP table of failed SSH logins on www1, www2 and www3 and web requests (index tutorial, All time). Part A uses join. Part B produces the same table with a single search. Then compare the two approaches.
+
+**SPL query**
+
+```spl
+--- Query 1 ---
+index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password"
+| rex "(?i)failed password for (?:invalid user )?\S+ from (?<clientip>\d{1,3}(?:\.\d{1,3}){3})"
+| stats count AS failed_ssh BY clientip
+| join type=left clientip
+    [ search index=tutorial sourcetype="access_combined_wcookie"
+      | stats count AS web_requests BY clientip ]
+| fillnull value=0 web_requests
+| sort 10 - failed_ssh
+| table clientip, failed_ssh, web_requests
+
+--- Query 2 ---
+(index=tutorial sourcetype="secure-2" host IN (www1, www2, www3) "failed password")
+OR (index=tutorial sourcetype="access_combined_wcookie")
+| rex "(?i)failed password for (?:invalid user )?\S+ from (?<clientip>\d{1,3}(?:\.\d{1,3}){3})"
+| eval is_ssh=if(sourcetype="secure-2", 1, 0), is_web=if(sourcetype="access_combined_wcookie", 1, 0)
+| stats sum(is_ssh) AS failed_ssh, sum(is_web) AS web_requests BY clientip
+| where failed_ssh>0
+| sort 10 - failed_ssh
+| table clientip, failed_ssh, web_requests
+```
+
+**Query explanation**
+
+**Query 1**
+
+counts failed logins per IP, then attaches each IP's web request count from a second search. A left join keeps IPs that have no web activity, and fillnull shows them as 0.
+
+**Query 2**
+
+reads both logs in one search and labels each event as SSH or web. It then counts both kinds per IP. where failed_ssh>0 drops IPs that only appear in the web log, which matches the "IPs with failed logins" scope of Part A.
+
+**Evidence (2 screenshots)**
+
+| Screenshot 1 | Screenshot 2 |
+| --- | --- |
+| ![A21 screenshot 01.png](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/screenshots/01.png) | ![A21 screenshot 02.png](assignments/level-03/a21-correlate-failed-logins-with-web-activity-per-source-ip/screenshots/02.png) |
+
+**Recommendations**
+
+use the single-search version for the daily view, because it avoids subsearch limits.
 
 <!-- END AUTO-GENERATED CONTENT -->
 
