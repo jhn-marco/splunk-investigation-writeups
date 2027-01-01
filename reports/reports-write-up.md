@@ -10,7 +10,7 @@ The sections below are generated from closed standalone incident reports.
 
 ## Incident report progress
 
-0 of 1 incident reports closed with a saved report and evidence.
+0 of 0 incident reports closed with a saved report and evidence.
 
 | Incident | Title | Status | Submitted | Report |
 | --- | --- | --- | --- | --- |
