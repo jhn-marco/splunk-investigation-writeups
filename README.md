@@ -1,13 +1,14 @@
 # Splunk Investigation Portfolio
 
-A public collection of Splunk investigation reports, SPL queries, and evidence from two tracks:
+A public collection of Splunk investigation reports, SPL queries, and evidence from three tracks:
 
 | Track | Write-up | Content |
 | --- | --- | --- |
 | **Splunk Tutorial** (Buttercup Games) | [tutorial-write-up.md](splunktutorial/tutorial-write-up.md) | [Assignments & reports](splunktutorial/assignments/), [tutorial dataset](splunktutorial/tutorialdata.zip) |
+| **Incident Reports** | [reports-write-up.md](reports/reports-write-up.md) | [Standalone incident reports & evidence](reports/) |
 | **BOTSv3 Capture the Flag** | [botsv3-write-up.md](splunkbotsv3/botsv3-write-up.md) | [CTF reports & evidence](splunkbotsv3/ctf/), [question prompts](splunkbotsv3/questions.csv) |
 
-Open [index.html](index.html) (or the GitHub Pages site for this repository) for a web-based viewer that renders both write-ups with a table of contents and links to the underlying reports and screenshots.
+Open [index.html](index.html) (or the GitHub Pages site for this repository) for a web-based viewer that renders all three write-ups with a table of contents and links to the underlying reports and screenshots.
 
 ## Reproducing the tutorial
 
