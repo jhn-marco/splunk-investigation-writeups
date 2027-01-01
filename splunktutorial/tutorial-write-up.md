@@ -2,7 +2,7 @@
 
 A public collection of Splunk investigations on the synthetic **Buttercup Games** (`tutorial`) dataset — a graded progression from SPL fundamentals (index/sourcetype discovery, filtering, aggregation, deduplication) into data analysis (`eval`, derived fields, regex extraction, extraction validation, top-N ranking).
 
-Each assignment folder in [assignments/](assignments/) holds the assignment brief, a saved `.spl` query, a structured investigation report, and screenshot evidence. The deep dives below combine each saved query with its explanation, findings, verdict, limitations, recommendations, and every screenshot. The separate [botsv3-write-up.md](../splunkbotsv3/botsv3-write-up.md) covers the BOTSv3 Capture the Flag track.
+Each assignment folder in [assignments/](assignments/) holds the assignment brief, a saved `.spl` query, a structured investigation report, and screenshot evidence. The deep dives below combine each saved query with its explanation, findings, verdict, limitations, recommendations, and every screenshot. The separate [botsv3-write-up.md](../splunkbotsv3/botsv3-write-up.md) covers the BOTSv3 CTF track.
 
 ## Reproducing this work
 
